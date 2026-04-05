@@ -12,7 +12,7 @@ router.post('/pay/:orderId', checkLogin, async function (req, res, next) {
             return res.status(400).send({ message: "Không tìm thấy đơn hàng hoặc đơn đã thanh toán" });
         }
 
-        // Fake payment success. Deduct inventory.
+        // Giả lập thanh toán thành công. Sau đó giảm số lượng tồn kho.
         for (let item of order.items) {
            await inventoryModel.findOneAndUpdate(
                { product: item.product },
@@ -20,17 +20,17 @@ router.post('/pay/:orderId', checkLogin, async function (req, res, next) {
            );
         }
 
-        // Update Order
+        // Cập nhật trạng thái Đơn Hàng
         order.status = "paid";
         await order.save();
 
-        // Create Payment record
+        // Lưu thông tin Giao Dịch (Payment record)
         let newPayment = new paymentModel({
             user: req.userId,
-            reservation: order._id, // the schema used 'reservation' name, keeping it compatible
-            amount: order.totalAmount, // Fixed from totalPayment
-            method: "cod", // Fixed to match enum
-            status: "paid", // Fixed to match enum
+            reservation: order._id, // schema cũ giữ nguyên chữ 'reservation' thay vì 'order'
+            amount: order.totalAmount, // Đã fix đúng format là 'amount'
+            method: "cod", // Khớp với Enum Tiền Mặt
+            status: "paid", // Khớp với Enum Đã Thanh Toán
             paidAt: new Date()
         });
         await newPayment.save();

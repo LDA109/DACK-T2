@@ -7,13 +7,13 @@ let { checkLogin, checkRole } = require('../utils/authHandler');
 
 router.post('/checkout', checkLogin, async function (req, res, next) {
     try {
-        // 1. Get user cart
+        // 1. Lấy giỏ hàng của user
         let cart = await cartModel.findOne({ user: req.userId });
         if (!cart || cart.items.length === 0) {
             return res.status(400).send({ message: "Giỏ hàng trống" });
         }
 
-        // 2. Map items and check inventory (simplified)
+        // 2. Chuyển đổi sản phẩm, bắt giá trị thực & kiểm tra số lượng tồn kho
         let orderItems = [];
         let totalAmount = 0;
         
@@ -25,7 +25,7 @@ router.post('/checkout', checkLogin, async function (req, res, next) {
                 return res.status(400).send({ message: `Sản phẩm này không đủ tồn kho` });
             }
             
-            // Get real price
+            // Lấy giá chuẩn thời gian thực từ Database
             let productRecord = await productModel.findById(item.product);
             if(!productRecord) return res.status(400).send({ message: "Sản phẩm không tồn tại" });
             
@@ -41,7 +41,7 @@ router.post('/checkout', checkLogin, async function (req, res, next) {
             totalAmount += subtotal;
         }
 
-        // 3. Create Orders
+        // 3. Khởi tạo Đơn Hàng
         let newOrder = new orderModel({
             user: req.userId,
             items: orderItems,
@@ -50,7 +50,7 @@ router.post('/checkout', checkLogin, async function (req, res, next) {
         });
         await newOrder.save();
 
-        // 4. Clean cart
+        // 4. Dọn rỗng giỏ hàng sau khi chốt đơn
         cart.items = [];
         await cart.save();
 

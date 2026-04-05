@@ -65,15 +65,13 @@ userSchema.index({
     email: 1
 })
 
-userSchema.pre('save', function (next) {
-    // Only hash password if it has been modified (or is new)
-    if (!this.isModified('password')) return next();
+userSchema.pre('save', async function () {
+    // Chỉ băm lại mật khẩu nếu nó bị thay đổi (hoặc là Account mới tạo)
+    if (!this.isModified('password')) return;
     
-    let salt = bcrypt.genSaltSync(10);
-    this.password = bcrypt.hashSync(
-        this.password, salt
-    )
-    next();
+    // Hash mật khẩu bằng thuật toán bcrypt
+    let salt = await bcrypt.genSalt(10);
+    this.password = await bcrypt.hash(this.password, salt);
 })
 
 module.exports = mongoose.model("user", userSchema);
