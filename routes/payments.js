@@ -28,9 +28,10 @@ router.post('/pay/:orderId', checkLogin, async function (req, res, next) {
         let newPayment = new paymentModel({
             user: req.userId,
             reservation: order._id, // the schema used 'reservation' name, keeping it compatible
-            totalPayment: order.totalAmount,
-            method: "Tiền mặt (COD) / Fake VNPAY", 
-            status: "Success"
+            amount: order.totalAmount, // Fixed from totalPayment
+            method: "cod", // Fixed to match enum
+            status: "paid", // Fixed to match enum
+            paidAt: new Date()
         });
         await newPayment.save();
 

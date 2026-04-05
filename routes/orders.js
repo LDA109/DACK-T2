@@ -17,18 +17,28 @@ router.post('/checkout', checkLogin, async function (req, res, next) {
         let orderItems = [];
         let totalAmount = 0;
         
+        let productModel = require('../schemas/products');
+        
         for (let item of cart.items) {
             let inventory = await inventoryModel.findOne({ product: item.product });
             if (!inventory || inventory.quantity < item.quantity) {
-                return res.status(400).send({ message: `Sản phẩm ${item.product} không đủ tồn kho` });
+                return res.status(400).send({ message: `Sản phẩm này không đủ tồn kho` });
             }
+            
+            // Get real price
+            let productRecord = await productModel.findById(item.product);
+            if(!productRecord) return res.status(400).send({ message: "Sản phẩm không tồn tại" });
+            
+            let price = productRecord.price;
+            let subtotal = price * item.quantity;
+            
             orderItems.push({
                 product: item.product,
                 quantity: item.quantity,
-                price: item.price,
-                subtotal: item.subtotal
+                price: price,
+                subtotal: subtotal
             });
-            totalAmount += item.subtotal;
+            totalAmount += subtotal;
         }
 
         // 3. Create Orders
