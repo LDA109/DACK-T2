@@ -79,7 +79,7 @@ router.post('/', checkLogin, checkRole('ADMIN', 'MODERATOR'), async function (re
     let newProduct = await newObj.save({session});
     let newInv = new modelInventory({
       product: newProduct._id,
-      stock: 100
+      stock: req.body.stock || 0
     })
     newInv = await newInv.save({session})
     await session.commitTransaction();

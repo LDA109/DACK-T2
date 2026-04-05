@@ -6,28 +6,41 @@ let inventoryModel = require('../schemas/inventories');
 let { checkLogin, checkRole } = require('../utils/authHandler');
 
 router.post('/checkout', checkLogin, async function (req, res, next) {
+    const mongoose = require('mongoose');
+    let session = await mongoose.startSession();
+    session.startTransaction();
+
     try {
         // 1. Lấy giỏ hàng của user
-        let cart = await cartModel.findOne({ user: req.userId });
+        let cart = await cartModel.findOne({ user: req.userId }).session(session);
         if (!cart || cart.items.length === 0) {
-            return res.status(400).send({ message: "Giỏ hàng trống" });
+            throw new Error("Giỏ hàng đang trống");
         }
 
-        // 2. Chuyển đổi sản phẩm, bắt giá trị thực & kiểm tra số lượng tồn kho
+        // 2. Chuyển đổi sản phẩm, bắt giá trị thực & kiểm tra tồn kho
         let orderItems = [];
         let totalAmount = 0;
         
         let productModel = require('../schemas/products');
         
         for (let item of cart.items) {
-            let inventory = await inventoryModel.findOne({ product: item.product });
-            if (!inventory || inventory.quantity < item.quantity) {
-                return res.status(400).send({ message: `Sản phẩm này không đủ tồn kho` });
+            let inventory = await inventoryModel.findOne({ product: item.product }).session(session);
+            
+            // Chú ý: trong file inventories.js khai báo là 'stock', không phải 'quantity'
+            if (!inventory || inventory.stock < item.quantity) {
+                throw new Error("Sản phẩm không đủ tồn kho");
             }
             
-            // Lấy giá chuẩn thời gian thực từ Database
-            let productRecord = await productModel.findById(item.product);
-            if(!productRecord) return res.status(400).send({ message: "Sản phẩm không tồn tại" });
+            // Lấy giá và check xoá mềm
+            let productRecord = await productModel.findById(item.product).session(session);
+            if(!productRecord || productRecord.isDeleted) {
+                throw new Error("Sản phẩm không tồn tại hoặc đã ngưng bán");
+            }
+            
+            // Kế toán Kho: Trừ sản phẩm và Tăng số lượng đã bán an toàn 
+            inventory.stock -= item.quantity;
+            inventory.soldCount += item.quantity;
+            await inventory.save({ session });
             
             let price = productRecord.price;
             let subtotal = price * item.quantity;
@@ -48,15 +61,21 @@ router.post('/checkout', checkLogin, async function (req, res, next) {
             totalAmount: totalAmount,
             status: "actived"
         });
-        await newOrder.save();
+        await newOrder.save({ session });
 
         // 4. Dọn rỗng giỏ hàng sau khi chốt đơn
         cart.items = [];
-        await cart.save();
+        await cart.save({ session });
+
+        // Hoàn tất luồng Giao dịch
+        await session.commitTransaction();
+        session.endSession();
 
         res.send({ message: "Checkout thành công", order: newOrder });
 
     } catch (err) {
+        await session.abortTransaction();
+        session.endSession();
         res.status(400).send({ message: err.message });
     }
 });

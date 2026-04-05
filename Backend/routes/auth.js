@@ -19,7 +19,13 @@ router.post('/register', async function (req, res, next) {
         req.body.password,
         req.body.email,
         roleId
-    )
+    );
+    
+    // Tạo kèm Giỏ hàng trống để không bị Crash
+    let cartModel = require('../schemas/cart');
+    let newCart = new cartModel({ user: newUser._id });
+    await newCart.save();
+
     res.send({
         message: "dang ki thanh cong"
     })
