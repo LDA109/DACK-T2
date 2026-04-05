@@ -30,9 +30,9 @@ app.use('/api/v1/auth', require('./routes/auth'));
 app.use('/api/v1/categories', require('./routes/categories'));
 app.use('/api/v1/products', require('./routes/products'));
 app.use('/api/v1/inventories', require('./routes/inventories'));
-// app.use('/api/v1/carts', require('./routes/carts'));
-// app.use('/api/v1/orders', require('./routes/orders'));
-// app.use('/api/v1/payments', require('./routes/payments'));
+app.use('/api/v1/carts', require('./routes/carts'));
+app.use('/api/v1/orders', require('./routes/orders'));
+app.use('/api/v1/payments', require('./routes/payments'));
 app.use('/api/v1/upload', require('./routes/upload'));
 
 // catch 404 and forward to error handler
