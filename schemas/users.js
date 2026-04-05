@@ -66,10 +66,14 @@ userSchema.index({
 })
 
 userSchema.pre('save', function (next) {
+    // Only hash password if it has been modified (or is new)
+    if (!this.isModified('password')) return next();
+    
     let salt = bcrypt.genSaltSync(10);
     this.password = bcrypt.hashSync(
         this.password, salt
     )
+    next();
 })
 
 module.exports = mongoose.model("user", userSchema);

@@ -3,7 +3,7 @@ var router = express.Router();
 let { postUserValidator, validateResult } = require('../utils/validatorHandler')
 let userController = require('../controllers/users')
 let cartModel = require('../schemas/cart');
-let { checkLogin, checkRole } = require('../utils/authHandler.js')
+let { checkLogin, checkRole } = require('../utils/authHandler')
 
 
 let userModel = require("../schemas/users");
@@ -36,7 +36,7 @@ router.get("/:id", checkLogin, async function (req, res, next) {
   }
 });
 
-router.post("/",  postUserValidator, validateResult,
+router.post("/", checkLogin, checkRole("ADMIN"), postUserValidator, validateResult,
   async function (req, res, next) {
     let session = await mongoose.startSession()
     let transaction = session.startTransaction()
@@ -63,7 +63,7 @@ router.post("/",  postUserValidator, validateResult,
     }
   });
 
-router.put("/:id", async function (req, res, next) {
+router.put("/:id", checkLogin, checkRole("ADMIN"), async function (req, res, next) {
   try {
     let id = req.params.id;
     let updatedItem = await userModel.findById(id);
@@ -82,7 +82,7 @@ router.put("/:id", async function (req, res, next) {
   }
 });
 
-router.delete("/:id", async function (req, res, next) {
+router.delete("/:id", checkLogin, checkRole("ADMIN"), async function (req, res, next) {
   try {
     let id = req.params.id;
     let updatedItem = await userModel.findByIdAndUpdate(

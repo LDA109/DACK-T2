@@ -8,8 +8,9 @@ let productModel = require('../schemas/products')
 let InventoryModel = require('../schemas/inventories')
 let mongoose = require('mongoose')
 let slugify = require('slugify')
+let { checkLogin, checkRole } = require('../utils/authHandler')
 
-router.post('/single', uploadImage.single('file'), function (req, res, next) {
+router.post('/single', checkLogin, checkRole('ADMIN', 'MODERATOR'), uploadImage.single('file'), function (req, res, next) {
     if (!req.file) {
         res.status(404).send({
             message: "file upload rong"
@@ -18,7 +19,7 @@ router.post('/single', uploadImage.single('file'), function (req, res, next) {
         res.send(req.file.path)
     }
 })
-router.post('/multiple', uploadImage.array('files'), function (req, res, next) {
+router.post('/multiple', checkLogin, checkRole('ADMIN', 'MODERATOR'), uploadImage.array('files'), function (req, res, next) {
     if (!req.files) {
         res.status(404).send({
             message: "file upload rong"
@@ -43,7 +44,7 @@ router.get('/:filename', function (req, res, next) {
 
 })
 
-router.post('/excel', uploadExcel.single('file'), async function (req, res, next) {
+router.post('/excel', checkLogin, checkRole('ADMIN', 'MODERATOR'), uploadExcel.single('file'), async function (req, res, next) {
     if (!req.file) {
         res.status(404).send({
             message: "file upload rong"

@@ -3,7 +3,7 @@ var router = express.Router();
 let orderModel = require('../schemas/orders');
 let cartModel = require('../schemas/cart');
 let inventoryModel = require('../schemas/inventories');
-let { checkLogin } = require('../utils/authHandler');
+let { checkLogin, checkRole } = require('../utils/authHandler');
 
 router.post('/checkout', checkLogin, async function (req, res, next) {
     try {
@@ -55,6 +55,29 @@ router.get('/my-orders', checkLogin, async function (req, res, next) {
     try {
         let orders = await orderModel.find({ user: req.userId });
         res.send(orders);
+    } catch (err) {
+        res.status(400).send({ message: err.message });
+    }
+});
+
+router.get('/', checkLogin, checkRole('ADMIN', 'MODERATOR'), async function (req, res, next) {
+    try {
+        let orders = await orderModel.find({}).populate('user', 'username email');
+        res.send(orders);
+    } catch (err) {
+        res.status(400).send({ message: err.message });
+    }
+});
+
+router.put('/:id/status', checkLogin, checkRole('ADMIN', 'MODERATOR'), async function (req, res, next) {
+    try {
+        let order = await orderModel.findByIdAndUpdate(
+            req.params.id, 
+            { status: req.body.status }, 
+            { new: true }
+        );
+        if (!order) return res.status(404).send({ message: "Order not found" });
+        res.send(order);
     } catch (err) {
         res.status(400).send({ message: err.message });
     }
