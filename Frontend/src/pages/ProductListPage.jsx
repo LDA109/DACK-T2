@@ -8,6 +8,7 @@ import { FALLBACK_CATEGORIES, FALLBACK_PRODUCTS } from '../data/fallback';
 export default function ProductListPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const catParam = searchParams.get('category');
+  const titleParam = searchParams.get('title');
   
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -21,6 +22,7 @@ export default function ProductListPage() {
     // Tạo filter
     const params = { limit: 40 };
     if (catParam && catParam !== 'all') params.category = catParam;
+    if (titleParam) params.title = titleParam;
     if (sort) params.sort = sort;
 
     Promise.all([
@@ -32,6 +34,9 @@ export default function ProductListPage() {
          setProducts(resProd.data);
        } else {
          let fallback = FALLBACK_PRODUCTS;
+         if (titleParam) {
+           fallback = fallback.filter(p => p.title.toLowerCase().includes(titleParam.toLowerCase()));
+         }
          if (catParam && catParam !== 'all') {
            fallback = fallback.filter(p => {
              const cId = typeof p.category === 'object' ? p.category._id : p.category;
@@ -56,7 +61,7 @@ export default function ProductListPage() {
        
        setLoading(false);
     });
-  }, [catParam, sort]);
+  }, [catParam, sort, titleParam]);
 
   return (
     <div className="animate-fadeIn" style={{ maxWidth: 1440, margin: '0 auto', padding: '40px 24px', minHeight: '100vh' }}>
@@ -64,7 +69,7 @@ export default function ProductListPage() {
       {/* ===== HEADER ===== */}
       <div style={{ textAlign: 'center', marginBottom: 60, paddingBottom: 40, borderBottom: '1px solid #000' }}>
         <h1 className="font-serif" style={{ fontSize: 48, fontWeight: 400, color: '#000', marginBottom: 12 }}>
-          Collection
+          {titleParam ? `Search: "${titleParam}"` : 'Collection'}
         </h1>
         <p style={{ fontSize: 13, color: '#888', letterSpacing: '0.05em' }}>
           {products.length} Items {catParam && catParam !== 'all' && `• Category Filtered`}

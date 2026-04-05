@@ -10,19 +10,36 @@ let { checkLogin, checkRole } = require('../utils/authHandler');
 /* GET users listing. */
 //localhost:3000/api/v1
 router.get('/', async function (req, res, next) {
-  let data = await modelProduct.find({});
+  let data = await modelProduct.find({}).populate('category');
   let queries = req.query;
-  let titleQ = queries.title ? queries.title : '';
-  let maxPrice = queries.maxPrice ? queries.maxPrice : 1E4;
+  let titleQ = queries.title ? queries.title.toLowerCase() : '';
+  let maxPrice = queries.maxPrice ? queries.maxPrice : 1E10; // Tăng lên 10 tỷ
   let minPrice = queries.minPrice ? queries.minPrice : 0;
-  let limit = queries.limit ? queries.limit : 5;
+  let categoryQ = queries.category ? queries.category : '';
+  let sortQ = queries.sort ? queries.sort : '';
+  let limit = queries.limit ? queries.limit : 40; // Tăng limit tĩnh để show nhiều hơn
   let page = queries.page ? queries.page : 1;
   let result = data.filter(
     function (e) {
+      let matchCat = true;
+      if (categoryQ && categoryQ !== 'all') {
+         let cId = e.category?._id?.toString() || e.category?.toString() || '';
+         matchCat = (cId === categoryQ);
+      }
       return (!e.isDeleted) && e.price >= minPrice
-        && e.price <= maxPrice && e.title.toLowerCase().includes(titleQ);
+        && e.price <= maxPrice && e.title.toLowerCase().includes(titleQ)
+        && matchCat;
     }
   )
+
+  if (sortQ === 'price_asc') {
+    result.sort((a, b) => a.price - b.price);
+  } else if (sortQ === 'price_desc') {
+    result.sort((a, b) => b.price - a.price);
+  } else if (sortQ === 'name') {
+    result.sort((a, b) => a.title.localeCompare(b.title));
+  }
+
   result = result.splice(limit * (page - 1), limit)
   res.send(result);
 });

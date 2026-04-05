@@ -49,56 +49,56 @@ export const FALLBACK_PRODUCTS = [
     title: 'Blazer Oversize Đen Cổ Điển',
     price: 850000,
     images: ['https://images.unsplash.com/photo-1594938298603-c8148c4dea35?w=600&auto=format&fit=crop'],
-    category: { name: 'Blazer' }
+    category: { _id: 'c1', name: 'Blazer' }
   },
   {
     _id: 'p2',
     title: 'Sơ Mi Trắng Oxford',
     price: 420000,
     images: ['https://images.unsplash.com/photo-1598032895397-b9472444bf93?w=600&auto=format&fit=crop'],
-    category: { name: 'Sơ Mi' }
+    category: { _id: 'c2', name: 'Sơ Mi' }
   },
   {
     _id: 'p3',
     title: 'Áo Thun Cotton Trơn Đen',
     price: 220000,
     images: ['https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=600&auto=format&fit=crop'],
-    category: { name: 'Áo Thun' }
+    category: { _id: 'c4', name: 'Áo Thun' }
   },
   {
     _id: 'p4',
     title: 'Quần Jeans Slim Fit Wash Nhạt',
     price: 590000,
     images: ['https://images.unsplash.com/photo-1542272604-787c3835535d?w=600&auto=format&fit=crop'],
-    category: { name: 'Quần Jeans' }
+    category: { _id: 'c7', name: 'Quần Jeans' }
   },
   {
     _id: 'p5',
     title: 'Áo Polo Cổ Bẻ Nam',
     price: 320000,
     images: ['https://images.unsplash.com/photo-1586790170083-2f9ceadc732d?w=600&auto=format&fit=crop'],
-    category: { name: 'Áo Thun' }
+    category: { _id: 'c4', name: 'Áo Thun' }
   },
   {
     _id: 'p6',
     title: 'Quần Jeans Ống Rộng Y2K',
     price: 650000,
     images: ['https://images.unsplash.com/photo-1475178626620-a4d074967452?w=600&auto=format&fit=crop'],
-    category: { name: 'Quần Jeans' }
+    category: { _id: 'c7', name: 'Quần Jeans' }
   },
   {
     _id: 'p7',
     title: 'Túi Tote Canvas Đen',
     price: 350000,
     images: ['https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&auto=format&fit=crop'],
-    category: { name: 'Túi' }
+    category: { _id: 'c11', name: 'Túi' }
   },
   {
     _id: 'p8',
     title: 'Đồng Hồ Nam Dây Da Đen',
     price: 1850000,
     images: ['https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=600&auto=format&fit=crop'],
-    category: { name: 'Đồng Hồ Nam' }
+    category: { _id: 'c12', name: 'Đồng Hồ Nam' }
   },
 ];
 
